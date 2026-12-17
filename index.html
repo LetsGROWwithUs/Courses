@@ -2399,6 +2399,19 @@
       #demoModal.open .modal-overlay-inner {
         animation: demoPopIn 0.4s cubic-bezier(0.22, 0.61, 0.36, 1);
       }
+    
+      /* Keep the header on one line */
+      .header .header-inner { max-width: 1320px; }
+      .header .logo, .header .nav a { white-space: nowrap; }
+      .header .nav { gap: 20px; }
+      .header-cta { gap: 4px; flex-shrink: 0; }
+      .header-cta .btn { padding: 9px 12px; }
+      @media (max-width: 1150px) { .header .nav { display: none; } }
+      @media (max-width: 768px) { .header-cta a.btn-ghost { display: none; } }
+      @media (max-width: 480px) {
+        .header-cta .btn { padding: 8px 10px; font-size: 13px; }
+        .cert-label { display: none; }
+      }
     </style>
   </head>
 
@@ -2434,6 +2447,7 @@
             >📢 Channel</a
           >
           <a href="#enquiry" class="btn btn-primary">Get in touch</a>
+          <button type="button" class="btn btn-ghost" onclick="document.getElementById('certDialog').showModal()" aria-label="Verify certificate">🎓<span class="cert-label">Certificate</span></button>
         </div>
       </div>
     </header>
@@ -4894,5 +4908,41 @@
         <button class="btn btn-primary" type="submit" aria-label="Send">→</button>
       </form>
     </div>
+      <dialog id="certDialog" aria-labelledby="certTitle" style="margin:auto;width:min(420px,92vw);padding:24px;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--bg);color:var(--text)">
+      <h3 id="certTitle">Verify a certificate</h3>
+      <form id="certForm" style="margin:16px 0">
+        <input id="certId" aria-label="Certificate number" placeholder="Certificate number" required style="width:100%;padding:10px;margin-bottom:12px">
+        <button type="submit" class="btn btn-primary">Verify</button>
+        <button type="button" class="btn btn-ghost" onclick="document.getElementById('certDialog').close()">Close</button>
+      </form>
+      <div id="certResult" aria-live="polite" style="white-space:pre-line"></div>
+    </dialog>
+    <script>
+    (function () {
+      var URL_ = "https://script.google.com/macros/s/AKfycbwhqIuyKY3UQ3Xef5AEz7lFEZuUbCj-cLa2ycaQvdO-LJGvjx2QbdDj2oJB2NpNkYgi/exec";
+      var out = document.getElementById("certResult");
+      var input = document.getElementById("certId");
+      window.showCertificate = function (c) {
+        out.textContent = !c.found
+          ? (c.error || "No certificate found with this number.")
+          : "✅ Valid certificate\nName: " + c.name + "\nEmail: " + (c.email || "—") +
+            (c.course ? "\nCourse: " + c.course : "") + "\nIssue date: " + c.date;
+      };
+      document.getElementById("certForm").onsubmit = function (e) {
+        e.preventDefault();
+        var id = input.value.trim();
+        if (!id) return;
+        out.textContent = "Checking...";
+        var t = document.createElement("script");
+        t.src = URL_ + "?action=verify&callback=showCertificate&id=" + encodeURIComponent(id);
+        t.onload = function () { t.remove(); };
+        t.onerror = function () { out.textContent = "Could not check right now. Please try again."; t.remove(); };
+        document.body.appendChild(t);
+      };
+      document.getElementById("certDialog").addEventListener("close", function () {
+        input.value = ""; out.textContent = "";
+      });
+    })();
+    </script>
   </body>
 </html>
